@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Search</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            background-color: black;
+        }
+        .input-container{
+            text-align: center;
+        }
+        input{
+            width: 600px;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px;
+        }
+        .movie-card {
+        width: 260px;
+        background: #111827;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        color: #fff;
+        transition: transform 0.3s;
+    }
+
+    .movie-card-container{
+        width: 1200px;
+        display: flex;
+        margin: 30px auto;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        row-gap: 30px;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-6px);
+    }
+
+    .movie-thumb img {
+        width: 100%;
+        height: 360px;
+        object-fit: cover;
+    }
+
+    .movie-info {
+        padding: 14px;
+    }
+
+    .movie-title {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .stars {
+        position: relative;
+        font-size: 18px;
+        color: #374151;
+    }
+
+    .stars::before {
+        content: "★★★★★";
+        color: #facc15;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 80%;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .score {
+        font-size: 14px;
+        color: #d1d5db;
+    }
+    </style>
+</head>
+<body>
+    <div class="input-container">
+        <input id="search" type="text">
+    </div>
+    <div class="movie-card-container">
+
+    </div>
+
+
+    <script>
+
+    var TOP_MOVIES_APIURL ="https://api.themoviedb.org/3/discover/movie?sort_by=popularity.desc&api_key=04c35731a5ee918f014970082a0088b1&page=1";
+    var IMGPATH = "https://image.tmdb.org/t/p/w1280";
+    var SEARCHAPI ="https://api.themoviedb.org/3/search/movie?&api_key=04c35731a5ee918f014970082a0088b1&query=";
+
+        var movieContainer = document.querySelector(".movie-card-container")
+        const movieBox = document.querySelector("#movie-box")
+
+        async function fetchMovies(API){
+            var response = await fetch(API);
+            var data = await response.json();
+            showMovie(data.results);
+            
+        }
+
+        fetchMovies(TOP_MOVIES_APIURL)
+
+        function showMovie(movies){
+            movieContainer.innerHTML =""
+            for(data of movies){
+                console.log(data);
+                
+                var div = document.createElement("div");
+                div.classList.add("movie-card")
+                div.innerHTML=` <div class="movie-thumb">
+                    <img src=${IMGPATH + data.poster_path} alt="Movie Thumbnail">
+                 </div>
+        
+                <div class="movie-info">
+                <div class="movie-title">${data.title}</div>
+                <div class="rating">
+                    <div class="stars">★★★★★</div>
+                    <div class="score">${data.vote_average}/ 5</div>
+                    </div>
+                </div>`
+                movieContainer.appendChild(div)
+            }
+        }
+
+
+        document.querySelector("#search").addEventListener(
+            "keyup",
+            function (event){
+                if(event.target.value ==""){
+                    fetchMovies(TOP_MOVIES_APIURL)
+                } else{
+                    fetchMovies(SEARCHAPI + event.target.value)
+                }
+                
+            }
+        )
+        
+    </script>
+</body>
+</html>
